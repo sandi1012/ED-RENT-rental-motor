@@ -6,11 +6,20 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MotorcycleController;
+use App\Http\Controllers\MotorcycleController as CatalogController;
 
+// Route publik
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
 
+// Route katalog motor (BARU)
+Route::get('/motorcycles', [CatalogController::class, 'index'])
+    ->name('motorcycles.index');
+Route::get('/motorcycles/{motorcycle}', [CatalogController::class, 'show'])
+    ->name('motorcycles.show');
+// Route guest
 Route::middleware('guest')->group(function () {
+
     Route::get('/register', [RegisterController::class, 'create'])
         ->name('register');
 
@@ -25,11 +34,14 @@ Route::middleware('guest')->group(function () {
         ->name('login.store');
 });
 
+// Route pengguna yang sudah login
 Route::middleware('auth')->group(function () {
+
     Route::post('/logout', [LoginController::class, 'destroy'])
         ->name('logout');
 });
 
+// Route khusus admin
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
@@ -47,5 +59,4 @@ Route::middleware(['auth', 'role:admin'])
                 'update',
                 'destroy'
             ]);
-
     });

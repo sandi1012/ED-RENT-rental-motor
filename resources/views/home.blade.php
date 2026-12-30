@@ -10,6 +10,10 @@
     <h1>ED-RENT</h1>
     <p>Website Rental Motor</p>
 
+    <a href="{{ route('motorcycles.index') }}">
+    Lihat Katalog Motor
+    </a>
+
     @guest
         <a href="{{ route('register') }}">Daftar Akun</a>
         <a href="{{ route('login') }}">Login</a>
