@@ -50,4 +50,11 @@ class User extends Authenticatable
     {
         return $this->role === 'customer';
     }
+
+    public function hasCompleteProfile(): bool
+    {
+        return filled($this->phone)
+            && filled($this->ktp_number)
+            && filled($this->sim_number);
+    }
 }

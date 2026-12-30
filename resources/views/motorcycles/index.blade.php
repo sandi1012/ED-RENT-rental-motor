@@ -11,6 +11,7 @@
 
     <!-- Navigasi -->
     <nav>
+
         <a href="{{ route('home') }}">Beranda</a>
 
         <a href="{{ route('motorcycles.index') }}">
@@ -18,12 +19,22 @@
         </a>
 
         @guest
+
             <a href="{{ route('login') }}">Login</a>
             <a href="{{ route('register') }}">Register</a>
+
         @endguest
 
         @auth
+
             <span>Halo, {{ auth()->user()->name }}</span>
+
+            <!-- Profil Customer (BARU) -->
+            @if (auth()->user()->isCustomer())
+                <a href="{{ route('profile.edit') }}">
+                    Profil Saya
+                </a>
+            @endif
 
             @if (auth()->user()->isAdmin())
                 <a href="{{ route('admin.dashboard') }}">
@@ -38,8 +49,11 @@
                 @csrf
 
                 <button type="submit">Logout</button>
+
             </form>
+
         @endauth
+
     </nav>
 
     <hr>
@@ -50,18 +64,23 @@
 
     <!-- Pesan validasi -->
     @if ($errors->any())
+
         <ul style="color: red;">
+
             @foreach ($errors->all() as $error)
                 <li>{{ $error }}</li>
             @endforeach
+
         </ul>
+
     @endif
 
     <!-- Form pencarian dan filter -->
     <form action="{{ route('motorcycles.index') }}" method="GET">
 
-        <!-- Pencarian nama motor -->
+        <!-- Pencarian -->
         <div>
+
             <label for="search">Cari Motor</label><br>
 
             <input type="text"
@@ -69,12 +88,14 @@
                    name="search"
                    placeholder="Masukkan nama motor"
                    value="{{ request('search') }}">
+
         </div>
 
         <br>
 
         <!-- Filter merek -->
         <div>
+
             <label for="brand_id">Merek</label><br>
 
             <select id="brand_id" name="brand_id">
@@ -82,19 +103,25 @@
                 <option value="">Semua Merek</option>
 
                 @foreach ($brands as $brand)
+
                     <option value="{{ $brand->id }}"
                         @selected(request('brand_id') == $brand->id)>
+
                         {{ $brand->name }}
+
                     </option>
+
                 @endforeach
 
             </select>
+
         </div>
 
         <br>
 
         <!-- Filter kategori -->
         <div>
+
             <label for="category_id">Kategori</label><br>
 
             <select id="category_id" name="category_id">
@@ -102,19 +129,25 @@
                 <option value="">Semua Kategori</option>
 
                 @foreach ($categories as $category)
+
                     <option value="{{ $category->id }}"
                         @selected(request('category_id') == $category->id)>
+
                         {{ $category->name }}
+
                     </option>
+
                 @endforeach
 
             </select>
+
         </div>
 
         <br>
 
         <!-- Filter harga minimum -->
         <div>
+
             <label for="min_price">Harga Minimum (Rp)</label><br>
 
             <input type="number"
@@ -123,12 +156,14 @@
                    min="0"
                    placeholder="Harga minimum"
                    value="{{ request('min_price') }}">
+
         </div>
 
         <br>
 
         <!-- Filter harga maksimum -->
         <div>
+
             <label for="max_price">Harga Maksimum (Rp)</label><br>
 
             <input type="number"
@@ -137,12 +172,14 @@
                    min="0"
                    placeholder="Harga maksimum"
                    value="{{ request('max_price') }}">
+
         </div>
 
         <br>
 
-        <!-- Sorting motor (BARU) -->
+        <!-- Sorting -->
         <div>
+
             <label for="sort">Urutkan Motor</label><br>
 
             <select id="sort" name="sort">
@@ -173,6 +210,7 @@
                 </option>
 
             </select>
+
         </div>
 
         <br>
@@ -187,15 +225,19 @@
 
     <hr>
 
-    <!-- Informasi jumlah motor (DIPERBARUI) -->
+    <!-- Informasi jumlah motor -->
     <p>Total Motor: {{ $motorcycles->total() }}</p>
 
     @if ($motorcycles->count() > 0)
+
         <p>
-            Menampilkan {{ $motorcycles->firstItem() }}
-            - {{ $motorcycles->lastItem() }}
+            Menampilkan
+            {{ $motorcycles->firstItem() }}
+            -
+            {{ $motorcycles->lastItem() }}
             dari {{ $motorcycles->total() }} motor
         </p>
+
     @endif
 
     <!-- Daftar motor -->
@@ -217,7 +259,6 @@
 
             @endif
 
-            <!-- Informasi motor -->
             <h3>{{ $motorcycle->name }}</h3>
 
             <p>Merek: {{ $motorcycle->brand->name }}</p>
@@ -234,11 +275,11 @@
                     / hari
                 </strong>
             </p>
-            
+
             <a href="{{ route('motorcycles.show', $motorcycle->id) }}">
                 Lihat Detail
             </a>
-            
+
         </article>
 
         <hr>
@@ -249,7 +290,7 @@
 
     @endforelse
 
-    <!-- Pagination (BARU) -->
+    <!-- Pagination -->
     {{ $motorcycles->links() }}
 
 </body>

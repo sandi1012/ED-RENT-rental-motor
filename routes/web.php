@@ -7,17 +7,27 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MotorcycleController;
 use App\Http\Controllers\MotorcycleController as CatalogController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\BookingController;
 
-// Route publik
+// ========================================
+// HALAMAN PUBLIK
+// ========================================
+
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
 
-// Route katalog motor (BARU)
 Route::get('/motorcycles', [CatalogController::class, 'index'])
     ->name('motorcycles.index');
+
 Route::get('/motorcycles/{motorcycle}', [CatalogController::class, 'show'])
     ->name('motorcycles.show');
-// Route guest
+
+
+// ========================================
+// GUEST
+// ========================================
+
 Route::middleware('guest')->group(function () {
 
     Route::get('/register', [RegisterController::class, 'create'])
@@ -32,24 +42,65 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [LoginController::class, 'store'])
         ->middleware('throttle:5,1')
         ->name('login.store');
+
 });
 
-// Route pengguna yang sudah login
+
+// ========================================
+// PENGGUNA YANG SUDAH LOGIN
+// ========================================
+
 Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [LoginController::class, 'destroy'])
         ->name('logout');
+
 });
 
-// Route khusus admin
+
+// ========================================
+// CUSTOMER
+// ========================================
+
+Route::middleware(['auth', 'role:customer'])->group(function () {
+
+    // Menampilkan profil customer
+    Route::get('/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
+
+    // Memperbarui profil customer
+    Route::put('/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
+
+    // Menampilkan form booking
+    Route::get('/motorcycles/{motorcycle}/booking', [BookingController::class, 'create'])
+        ->name('bookings.create');
+
+    // Menyimpan booking
+    Route::post('/motorcycles/{motorcycle}/booking', [BookingController::class, 'store'])
+        ->name('bookings.store');
+
+    // Menampilkan ringkasan booking (BARU)
+    Route::get('/bookings/{booking}', [BookingController::class, 'show'])
+        ->name('bookings.show');
+
+});
+
+
+// ========================================
+// ADMIN
+// ========================================
+
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
 
+        // Dashboard admin
         Route::get('/dashboard', [DashboardController::class, 'index'])
             ->name('dashboard');
 
+        // CRUD motor
         Route::resource('motorcycles', MotorcycleController::class)
             ->only([
                 'index',
@@ -59,4 +110,5 @@ Route::middleware(['auth', 'role:admin'])
                 'update',
                 'destroy'
             ]);
+
     });

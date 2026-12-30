@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>{{ $motorcycle->name }} - ED-RENT</title>
 </head>
 <body>
@@ -12,6 +11,7 @@
 
     <!-- Navigasi -->
     <nav>
+
         <a href="{{ route('home') }}">Beranda</a>
 
         <a href="{{ route('motorcycles.index') }}">
@@ -19,12 +19,22 @@
         </a>
 
         @guest
+
             <a href="{{ route('login') }}">Login</a>
             <a href="{{ route('register') }}">Register</a>
+
         @endguest
 
         @auth
+
             <span>Halo, {{ auth()->user()->name }}</span>
+
+            <!-- Profil Customer (BARU) -->
+            @if (auth()->user()->isCustomer())
+                <a href="{{ route('profile.edit') }}">
+                    Profil Saya
+                </a>
+            @endif
 
             @if (auth()->user()->isAdmin())
                 <a href="{{ route('admin.dashboard') }}">
@@ -39,26 +49,33 @@
                 @csrf
 
                 <button type="submit">Logout</button>
+
             </form>
+
         @endauth
+
     </nav>
 
     <hr>
 
     <!-- Breadcrumb -->
     <p>
+
         <a href="{{ route('home') }}">Beranda</a>
+
         /
-        <a href="{{ route('motorcycles.index') }}">
-            Katalog Motor
-        </a>
+
+        <a href="{{ route('motorcycles.index') }}">Katalog Motor</a>
+
         /
+
         {{ $motorcycle->name }}
+
     </p>
 
-    <!-- Detail motor -->
     <main>
 
+        <!-- Nama motor -->
         <h2>{{ $motorcycle->name }}</h2>
 
         <!-- Foto motor -->
@@ -75,7 +92,7 @@
 
         @endif
 
-        <!-- Harga rental -->
+        <!-- Harga -->
         <h3>
             Rp{{ number_format($motorcycle->price_per_day, 0, ',', '.') }}
             / hari
@@ -89,6 +106,7 @@
         <h3>Spesifikasi Motor</h3>
 
         <table cellpadding="8">
+
             <tr>
                 <td>Nama Motor</td>
                 <td>{{ $motorcycle->name }}</td>
@@ -108,6 +126,7 @@
                 <td>Kapasitas Tangki</td>
                 <td>{{ $motorcycle->tank_capacity }} L</td>
             </tr>
+
         </table>
 
         <hr>
@@ -143,12 +162,29 @@
             akan diperiksa saat melakukan booking.
         </p>
 
-        <!-- Tombol booking sementara -->
-        <button type="button" disabled>
-            Rental Sekarang
-        </button>
+        @guest
 
-        <p>Fitur booking akan segera tersedia.</p>
+            <a href="{{ route('bookings.create', $motorcycle->id) }}">
+                Rental Sekarang
+            </a>
+
+        @endguest
+
+        @auth
+
+            @if (auth()->user()->isCustomer())
+
+                <a href="{{ route('bookings.create', $motorcycle->id) }}">
+                    Rental Sekarang
+                </a>
+
+        @else
+
+            <p>Rental hanya dapat dilakukan oleh customer.</p>
+
+        @endif
+
+    @endauth
 
         <a href="{{ route('motorcycles.index') }}">
             Kembali ke Katalog
