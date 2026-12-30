@@ -18,7 +18,11 @@
     <h3>Menu Admin</h3>
 
     <ul>
-        <li>Kelola Motor</li>
+        <li>
+            <a href="{{ route('admin.motorcycles.index') }}">
+            Kelola Motor
+            </a>
+        </li>
         <li>Kelola Booking</li>
         <li>Kelola Pembayaran</li>
         <li>Laporan Pendapatan</li>
